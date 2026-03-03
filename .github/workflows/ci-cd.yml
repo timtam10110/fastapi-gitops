@@ -30,7 +30,7 @@ jobs:
 
       - name: run ruff
         run: |
-          ruff check aoo/ tests/ --fix
+          ruff check app/ tests/
 
   test:
     name: Run Tests
@@ -61,8 +61,8 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'release'
     permissions:
       contents: read
-      actions: read
       packages: write
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -83,7 +83,7 @@ jobs:
             echo "VERSION=latest" >> $GITHUB_OUTPUT
           fi
 
-      - name: Build docker image
+      - name: Build Docker image
         run: |
           IMAGE=ghcr.io/${{ github.repository }}
           docker build -t $IMAGE:${{ steps.vars.outputs.VERSION }} .
@@ -93,10 +93,9 @@ jobs:
           IMAGE=ghcr.io/${{ github.repository }}
           docker push $IMAGE:${{ steps.vars.outputs.VERSION }}
 
-      - name: Push docker image (release only)
+      - name: Tag & Push latest (release only)
         if: github.event_name == 'release'
         run: |
           IMAGE=ghcr.io/${{ github.repository }}
           docker tag $IMAGE:${{ steps.vars.outputs.VERSION }} $IMAGE:latest
-          docker push $IMAGE:${{ steps.vars.outputs.VERSION }}
           docker push $IMAGE:latest
