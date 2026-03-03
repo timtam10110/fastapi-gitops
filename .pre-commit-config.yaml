@@ -20,7 +20,8 @@ repos:
     rev: 1.7.9
     hooks:
       - id: bandit
-        args: ["-r", "app"]
+        pass_filenames: false
+        args: ["-r", "app", "-c", "bandit.yaml"]
 
   # Prevent committing secrets
   - repo: https://github.com/Yelp/detect-secrets

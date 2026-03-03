@@ -45,7 +45,9 @@ def test_get_item():
 
 def test_create_item():
     """Test the create item endpoint."""
-    response = client.post("/api/items", params={"name": "New Item", "description": "A new item"})
+    response = client.post(
+        "/api/items", params={"name": "New Item", "description": "A new item"}
+    )
     assert response.status_code == 200
     data = response.json()
     assert data["id"] == 999

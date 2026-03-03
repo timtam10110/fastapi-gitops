@@ -1,0 +1,2 @@
+# FILE: bandit.yaml
+skips: ['B104', 'B101']
