@@ -74,19 +74,24 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract version for release
-        id: extract_version
+      - name: Extract version
+        id: vars
         run: |
-          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            echo "VERSION=${GITHUB_REF_NAME}" >> $GITHUB_ENV
+          if [[ "${{ github.event_name }}" == "release" ]]; then
+            echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
           else
-            echo "VERSION=latest" >> $GITHUB_ENV
+            echo "VERSION=latest" >> $GITHUB_OUTPUT
           fi
 
       - name: Build docker image
         run: |
           IMAGE=ghcr.io/${{ github.repository }}
           docker build -t $IMAGE:${{ steps.vars.outputs.VERSION }} .
+
+      - name: Push Docker image
+        run: |
+          IMAGE=ghcr.io/${{ github.repository }}
+          docker push $IMAGE:${{ steps.vars.outputs.VERSION }}
 
       - name: Push docker image (release only)
         if: github.event_name == 'release'
